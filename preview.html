@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>몽실 캐릭터 시안</title><style>body{margin:0;font-family:sans-serif;background:#fdf3ee;color:#5a4048}h1{font-size:18px;text-align:center;margin:12px 0 4px}#tabs,#ex{display:flex;gap:6px;justify-content:center;padding:6px}button{border:0;border-radius:14px;padding:10px 14px;background:#fff;color:#5a4048;font-size:15px}button.on{background:#ff9eb5;color:#fff}canvas{display:block;width:100%;height:58vh;touch-action:none}#d{text-align:center;padding:4px 18px;font-size:14px;line-height:1.5}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body><h1>몽실이 캐릭터 시안 3종</h1><div id="tabs"></div><canvas id="c"></canvas><div id="ex"></div><p id="d"></p><p id="err" style="text-align:center"></p><script type="module">
+import * as THREE from 'three';
+try{
+const M=(c,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.6,sheen:1,sheenRoughness:.4,sheenColor:new THREE.Color(0xffffff)},o));
+const sp=new THREE.SphereGeometry(1,48,32);
+function S(p,r,m,x,y,z,sx=1,sy=1,sz=1){const s=new THREE.Mesh(sp,m);s.scale.set(r*sx,r*sy,r*sz);s.position.set(x,y,z);p.add(s);return s}
+function zAt(H,x,y){const v=1-Math.pow((x-H[0])/H[2],2)-Math.pow((y-H[1])/H[3],2);return H[4]*Math.sqrt(Math.max(v,0))}
+function face(p,H,sx,dy,es){const E=[];const dk=M(0x2b1d2a,{roughness:.1,clearcoat:1,sheen:0});const wh=M(0xffffff,{roughness:.2,sheen:0});const bl=M(0xff8fa8,{roughness:.9,transparent:true,opacity:.75,sheen:0});const ey=H[1]+dy;
+for(const s of [-1,1]){const g=new THREE.Group();g.position.set(s*sx,ey,zAt(H,s*sx,ey)-es*.25);p.add(g);S(g,es,dk,0,0,0,1,1.25,.6);S(g,es*.34,wh,-es*.3,es*.5,es*.4);S(g,es*.16,wh,es*.3,-es*.35,es*.45);E.push(g);const bx=s*(sx+es*1.6),by=ey-es*1.4;S(p,es*.9,bl,bx,by,zAt(H,bx,by)-es*.1,1,.6,.35)}
+const my=ey-es*1.7;const mg=new THREE.Group();mg.position.set(0,my,zAt(H,0,my)-es*.1);p.add(mg);
+const sm=new THREE.Mesh(new THREE.TorusGeometry(es*.6,es*.12,12,24,Math.PI),dk);sm.rotation.z=Math.PI;mg.add(sm);
+const oo=S(mg,es*.4,M(0x7a2a3a,{sheen:0}),0,-es*.2,0,1,1.2,.5);oo.visible=false;return{E,sm,oo}}
+const builders=[];
+builders.push(function(){const g=new THREE.Group();const fur=M(0xfff4ea,{roughness:.95,sheenRoughness:.8});const pk=M(0xffc2d1,{roughness:.9});
+S(g,.85,fur,0,.85,0,1,1,.9);const H=[0,2,1.05,.9,.95];S(g,1,fur,0,2,0,1.05,.9,.95);
+for(const s of [-1,1]){const e=S(g,.3,fur,s*.6,3.15,0,1,2.6,.6);e.rotation.z=-s*.35;const i=S(g,.18,pk,s*.63,3.1,.13,1,2.3,.4);i.rotation.z=-s*.35;S(g,.28,fur,s*.9,.95,.5);S(g,.35,fur,s*.45,.12,.6,1,.6,1.3)}
+S(g,.32,fur,0,.55,-.85);S(g,.16,pk,.55,2.85,.45).scale.set(.2,.14,.1);S(g,.13,pk,.5,2.85,.5);S(g,.13,pk,.8,2.8,.45);S(g,.07,pk,0,1.9,.95,1.3,1,.6);
+const f=face(g,H,.4,.0,.15);return{g,f}});
+builders.push(function(){const g=new THREE.Group();const jel=M(0x8fe3d0,{roughness:.1,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.86,sheen:0});const core=M(0x4fc9b3,{roughness:.3,sheen:0});const pk=M(0xff9eb5,{roughness:.4});const st=M(0x3fb7a2,{roughness:.3,sheen:0});
+S(g,.8,jel,0,.85,0,1,1.05,.9);S(g,.38,core,0,.95,.1);const H=[0,1.95,1.2,.95,1];S(g,1.05,jel,0,1.95,0,1.15,.9,.95);
+for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.ConeGeometry(.42,.85,24),jel);e.position.set(s*.75,2.85,0);e.rotation.z=-s*.35;g.add(e);const i=new THREE.Mesh(new THREE.ConeGeometry(.24,.5,24),pk);i.position.set(s*.75,2.8,.15);i.rotation.z=-s*.35;g.add(i);S(g,.3,jel,s*.45,.2,.6,1,.7,1.2);
+for(const k of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.8,6),st);w.position.set(s*1.15,1.7+k*.1,.7);w.rotation.z=Math.PI/2+s*k*.25;g.add(w)}}
+for(const x of [-.25,0,.25]){S(g,.07,st,x,2.72,zAt(H,x,2.72)-.02,.7,2.2,.5)}
+const t=new THREE.Mesh(new THREE.TorusGeometry(.6,.15,16,32,Math.PI*1.3),jel);t.position.set(.9,.8,-.4);t.rotation.set(0,1.2,.5);g.add(t);S(g,.09,pk,0,1.78,zAt(H,0,1.78)-.02,1.2,.8,.6);
+const f=face(g,H,.48,.12,.17);return{g,f}});
+builders.push(function(){const g=new THREE.Group();const y=M(0xffd75e,{roughness:.9,sheenRoughness:.7,sheenColor:new THREE.Color(0xfff2b0)});const o=M(0xff9a3c,{roughness:.5});
+const H=[0,1.4,1.3,1.24,1.24];S(g,1,y,0,1.4,0,1.3,1.24,1.24);
+for(const s of [-1,1]){const w=S(g,.4,y,s*1.3,1.15,0,.5,1,.8);w.rotation.z=s*.4;S(g,.2,o,s*.45,.1,.4,1,.5,1.4)}
+for(const k of [-1,0,1]){const t=S(g,.14,y,k*.18,2.65,0,1,2.4,.8);t.rotation.z=-k*.4}
+const sc=new THREE.Mesh(new THREE.TorusGeometry(1.08,.15,16,48),M(0xff7a8a,{roughness:.9}));sc.position.y=.78;sc.rotation.x=Math.PI/2;g.add(sc);
+const b=new THREE.Mesh(new THREE.ConeGeometry(.17,.32,20),o);b.rotation.x=Math.PI/2;b.position.set(0,1.5,zAt(H,0,1.5)+.1);g.add(b);
+const f=face(g,H,.5,.25,.17);f.sm.visible=false;return{g,f}});
+const info=[['구름토끼','솜털처럼 보송한 크림색 털, 축 처진 큰 귀, 분홍 리본의 순한 아이'],['젤리냥','반투명 민트 젤리 몸속에 코어가 비치는 말랑 고양이. 수염과 이마 줄무늬'],['보송새','통통한 공 모양 병아리형. 삐죽 머리 깃털, 작은 날개와 빨간 목도리']];
+const cv=document.getElementById('c');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setClearColor(0xfdf3ee);
+const sc=new THREE.Scene();const cam=new THREE.PerspectiveCamera(40,1,.1,100);cam.position.set(0,2.4,9);cam.lookAt(0,1.7,0);
+sc.add(new THREE.HemisphereLight(0xffffff,0xf3cfc6,1.6));const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(3,6,5);sc.add(dl);const rim=new THREE.DirectionalLight(0xffc6d6,1.4);rim.position.set(-4,3,-4);sc.add(rim);
+const gr=new THREE.Mesh(new THREE.CircleGeometry(2.2,48),new THREE.MeshBasicMaterial({color:0xf0d8d0}));gr.rotation.x=-Math.PI/2;sc.add(gr);
+const chars=builders.map(b=>b());let cur=0,ex=0,ry=.4;chars.forEach(c=>{c.g.visible=false;sc.add(c.g)});
+const tabs=document.getElementById('tabs'),exd=document.getElementById('ex'),d=document.getElementById('d');
+function mk(par,t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;par.appendChild(b);return b}
+const tb=info.map((n,i)=>mk(tabs,n[0],()=>{cur=i;upd()}));const eb=['기본','웃음','놀람'].map((n,i)=>mk(exd,n,()=>{ex=i;upd()}));
+function upd(){chars.forEach((c,i)=>{c.g.visible=i==cur;const f=c.f;f.E.forEach(e=>e.scale.set(ex==2?1.3:1,ex==1?.3:1,1));f.sm.visible=(i!=2)&&ex!=2;f.sm.scale.setScalar(ex==1?1.5:1);f.oo.visible=ex==2&&i!=2});tb.forEach((b,i)=>b.className=i==cur?'on':'');eb.forEach((b,i)=>b.className=i==ex?'on':'');d.textContent=info[cur][1]}
+upd();let dr=false,lx=0;cv.onpointerdown=e=>{dr=true;lx=e.clientX};addEventListener('pointerup',()=>dr=false);addEventListener('pointermove',e=>{if(dr){ry+=(e.clientX-lx)*.01;lx=e.clientX}});
+function loop(t){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!=Math.floor(w*r.getPixelRatio())){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const g=chars[cur].g;if(!dr)ry+=.004;g.rotation.y=ry;const k=Math.sin(t/400);g.scale.set(1+k*.02,1-k*.03,1+k*.02);r.render(sc,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}catch(e){document.getElementById('err').textContent='3D를 표시할 수 없어요: '+e.message}
+</script></body></html>
