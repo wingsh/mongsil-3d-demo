@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>몽실이 키우기</title>
+<style>
+body{margin:0;overflow:hidden;background:#d9f7ee;font-family:sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:10px;background:rgba(255,255,255,.85);border-radius:16px 16px 0 0}
+.bar{display:flex;align-items:center;font-size:14px;margin:3px 0}.bar span{width:60px}.bar div{flex:1;height:12px;background:#ddd;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4ccfa5}
+.btns{display:flex;gap:8px;margin-top:8px}button{flex:1;padding:12px 0;font-size:16px;border:0;border-radius:12px;background:#4ccfa5;color:#033}
+#msg{position:fixed;top:14px;left:10px;right:10px;text-align:center;font-size:17px;background:rgba(255,255,255,.85);padding:10px;border-radius:12px}
+</style></head><body>
+<canvas id="c"></canvas><div id="msg">몽실이를 터치해 보세요!</div>
+<div id="ui"><div class="bar"><span>배부름</span><div><i id="b0"></i></div></div><div class="bar"><span>기분</span><div><i id="b1"></i></div></div><div class="bar"><span>에너지</span><div><i id="b2"></i></div></div>
+<div class="btns"><button id="feed">밥 주기</button><button id="play">놀기</button><button id="sleep">재우기</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const cv=document.getElementById('c');
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xd9f7ee);
+const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(0,1.2,6);cam.lookAt(0,.9,0);
+sc.add(new THREE.HemisphereLight(0xffffff,0x88ccbb,1.2));
+const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(3,5,4);sc.add(dl);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.MeshStandardMaterial({color:0xa8e6cf}));ground.rotation.x=-Math.PI/2;sc.add(ground);
+const pet=new THREE.Group();sc.add(pet);
+const mint=new THREE.MeshStandardMaterial({color:0x7fe5c4,roughness:.35});
+const body=new THREE.Mesh(new THREE.SphereGeometry(1,40,32),mint);body.position.y=1;pet.add(body);
+const dark=new THREE.MeshBasicMaterial({color:0x1b3b36});
+const eyes=[-.35,.35].map(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),dark);e.position.set(x,1.15,.92);pet.add(e);return e});
+const mouth=new THREE.Mesh(new THREE.TorusGeometry(.14,.03,8,16,Math.PI),dark);mouth.position.set(0,.9,.95);mouth.rotation.z=Math.PI;pet.add(mouth);
+const leafM=new THREE.MeshStandardMaterial({color:0x35b889});
+[-.25,.25].forEach(s=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.4,20,16),leafM);l.scale.set(.5,1,.2);l.position.set(s,2.1,0);l.rotation.z=-s*1.6;pet.add(l)});
+const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.35,8),leafM);stem.position.y=1.95;pet.add(stem);
+let S={f:80,m:80,e:80,t:Date.now()};
+try{const o=JSON.parse(localStorage.getItem('mongsil'));if(o&&typeof o.f==='number'){S=o}}catch(x){}
+const cl=v=>Math.max(0,Math.min(100,v));
+const msg=document.getElementById('msg');
+const eps=['몽실이가 새싹 잎을 살랑살랑 흔들어요.','몽실이가 데굴데굴 굴러가요!','몽실이가 하품을 쿠아앙 했어요.','몽실이가 구름을 보며 멍하니 있어요.','몽실이가 콧노래를 흥얼거려요.','몽실이가 몸을 말랑말랑 늘렸어요.','몽실이가 나비를 발견했어요!','몽실이가 비 오는 소리를 상상해요.','몽실이가 빙글빙글 춤을 춰요.','몽실이가 꿈속에서 간식을 먹고 있어요.','몽실이가 배에서 꼬르륵 소리를 냈어요.','몽실이가 반짝이는 눈으로 쳐다봐요.'];
+let sleeping=false,bounce=0;
+function say(t){msg.textContent=t}
+function ep(){say(eps[Math.floor(Math.random()*eps.length)])}
+function save(){S.t=Date.now();localStorage.setItem('mongsil',JSON.stringify(S))}
+function draw(){['f','m','e'].forEach((k,i)=>document.getElementById('b'+i).style.width=S[k]+'%')}
+function decay(sec){const d=sec/60;S.f=cl(S.f-d*2);S.m=cl(S.m-d*1.5);S.e=cl(S.e-d*1)}
+setInterval(()=>{if(sleeping){S.e=cl(S.e+3);S.f=cl(S.f-.3)}else decay(5);draw();save();if(sleeping&&S.e>=100){sleeping=false;say('푹 잤어요!')}},5000);
+setInterval(()=>{if(!sleeping){ep();bounce=1}},12000);
+document.getElementById('feed').onclick=()=>{sleeping=false;S.f=cl(S.f+20);S.m=cl(S.m+3);say('냠냠! 맛있어요.');bounce=1;draw();save()};
+document.getElementById('play').onclick=()=>{sleeping=false;if(S.e<10){say('너무 피곤해서 못 놀아요...');return}S.m=cl(S.m+15);S.e=cl(S.e-10);S.f=cl(S.f-5);say('신난다! 같이 놀아요.');bounce=1.5;draw();save()};
+document.getElementById('sleep').onclick=()=>{sleeping=!sleeping;say(sleeping?'쿨쿨... 몽실이가 자요.':'몽실이가 일어났어요!');draw();save()};
+const ray=new THREE.Raycaster();
+cv.addEventListener('pointerdown',ev=>{const p=new THREE.Vector2(ev.clientX/innerWidth*2-1,-(ev.clientY/innerHeight)*2+1);ray.setFromCamera(p,cam);if(ray.intersectObject(body).length){sleeping=false;S.m=cl(S.m+5);bounce=1.2;say('깔깔~ 간질간질해요!');draw();save()}});
+function rs(){const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w/h<1?9:6;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();draw();ep();
+const clock=new THREE.Clock();
+r.setAnimationLoop(()=>{const t=clock.getElapsedTime();bounce*=.97;const br=sleeping?.03:.05;const sq=1+Math.sin(t*(sleeping?1:3))*br+Math.sin(t*14)*.08*bounce;body.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));body.position.y=sq;pet.rotation.y=Math.sin(t*.7)*.2;eyes.forEach(e=>e.scale.y=sleeping?.1:1);mouth.rotation.z=S.m<30?0:Math.PI;r.render(sc,cam)});
+</script></body></html>
